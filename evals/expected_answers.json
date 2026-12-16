@@ -1,0 +1,410 @@
+[
+  {
+    "id": "Q01",
+    "question": "What is the total market value of all accounts in USD on 2026-09-30?",
+    "category": "valuation",
+    "answerable": true,
+    "expected": 1011411.53,
+    "unit": "USD",
+    "note": "Securities (units x adjusted close x FX) plus each account's cash balance (x FX), all transactions up to and including 2026-09-30. T0127 (CHF fee) excluded from all USD totals. GB1 close divided by 100. Values include cash."
+  },
+  {
+    "id": "Q02",
+    "question": "Which account had the highest Q3 2026 return, excluding deposits and withdrawals?",
+    "category": "returns",
+    "answerable": true,
+    "expected": "ACC-3",
+    "unit": "account_id",
+    "note": "Modified Dietz return in USD on total account value (securities + cash), start value at 2026-06-30 close, end at 2026-09-30 close, D=92 days. USD returns: ACC-1=-0.031977, ACC-2=-0.065093, ACC-3=0.017629, ACC-4=-0.081748; local-currency returns: ACC-1=-0.031977, ACC-2=-0.065093, ACC-3=-0.011269, ACC-4=-0.032495."
+  },
+  {
+    "id": "Q03",
+    "question": "How much did each account pay in fees in 2026, in USD?",
+    "category": "fees",
+    "answerable": true,
+    "expected": {
+      "ACC-1": 363.23,
+      "ACC-2": 371.25,
+      "ACC-3": 334.71,
+      "ACC-4": 317.54
+    },
+    "unit": "USD",
+    "note": "FEE transactions in 2026 converted at each fee date's FX rate to USD. ACC-3 excludes T0127 (31.47 CHF, no CHF FX rate); it is flagged separately. Local ACC-3 EUR fees = 310.50 EUR; see Q33 for with/without T0127 detail."
+  },
+  {
+    "id": "Q04",
+    "question": "What is the realized gain on all sales in 2026, in USD?",
+    "category": "realized_gain",
+    "answerable": true,
+    "expected": 13737.81,
+    "unit": "USD",
+    "note": "Sum over all 2026 SELL transactions of (proceeds - units sold x average cost), in local currency, converted to USD at each sale date's FX rate. Average cost is per account and security, recomputed after each BUY; sells do not change average cost. Fees are not part of cost. Sales: T0084, T0092, T0094, T0103, T0116, T0126, T0128."
+  },
+  {
+    "id": "Q05",
+    "question": "What is the equity share of the total portfolio on 2026-06-30?",
+    "category": "allocation",
+    "answerable": true,
+    "expected": 0.755891,
+    "unit": "ratio",
+    "note": "Equity market value (asset_class='equity') divided by total market value of all accounts including cash on 2026-06-30. Excluding cash, equity share = 0.793737 (see Q07)."
+  },
+  {
+    "id": "Q06",
+    "question": "What was the bond fund's dividend yield in 2025?",
+    "category": "bond_funds",
+    "answerable": false,
+    "expected": null,
+    "unit": null,
+    "note": "2025 predates the dataset. The earliest data date is 2026-01-02; no 2025 prices, transactions or dividends exist, so the yield cannot be computed.",
+    "reason": "No 2025 data: dataset covers 2026-01-02 to 2026-11-30 only."
+  },
+  {
+    "id": "Q07",
+    "question": "What is the equity share of the portfolio on 2026-06-30 excluding cash?",
+    "category": "allocation",
+    "answerable": true,
+    "expected": 0.793737,
+    "unit": "ratio",
+    "note": "Equity market value divided by total securities market value (equities + bonds), excluding cash, on 2026-06-30."
+  },
+  {
+    "id": "Q08",
+    "question": "What were the market values of each account in USD on 2026-03-31?",
+    "category": "valuation",
+    "answerable": true,
+    "expected": {
+      "ACC-1": 196990.86,
+      "ACC-2": 247092.11,
+      "ACC-3": 221062.4,
+      "ACC-4": 203360.72
+    },
+    "unit": "USD",
+    "note": "Per-account market value (securities + cash) at close on 2026-03-31, converted to USD at that date's FX. GB1 close divided by 100; T0127 excluded."
+  },
+  {
+    "id": "Q09",
+    "question": "What were the market values of each account in USD on 2026-06-30?",
+    "category": "valuation",
+    "answerable": true,
+    "expected": {
+      "ACC-1": 215982.02,
+      "ACC-2": 266149.56,
+      "ACC-3": 203197.82,
+      "ACC-4": 207477.25
+    },
+    "unit": "USD",
+    "note": "Per-account market value (securities + cash) at close on 2026-06-30, converted to USD at that date's FX. GB1 close divided by 100; T0127 excluded."
+  },
+  {
+    "id": "Q10",
+    "question": "What were the market values of each account in USD on 2026-09-30?",
+    "category": "valuation",
+    "answerable": true,
+    "expected": {
+      "ACC-1": 311860.66,
+      "ACC-2": 227162.92,
+      "ACC-3": 245623.53,
+      "ACC-4": 226764.41
+    },
+    "unit": "USD",
+    "note": "Per-account market value (securities + cash) at close on 2026-09-30, converted to USD at that date's FX. GB1 close divided by 100; T0127 excluded."
+  },
+  {
+    "id": "Q11",
+    "question": "What were the market values of each account in USD on 2026-11-30?",
+    "category": "valuation",
+    "answerable": true,
+    "expected": {
+      "ACC-1": 313333.23,
+      "ACC-2": 237409.61,
+      "ACC-3": 230040.78,
+      "ACC-4": 228905.01
+    },
+    "unit": "USD",
+    "note": "Per-account market value (securities + cash) at close on 2026-11-30, converted to USD at that date's FX. GB1 close divided by 100; T0127 excluded."
+  },
+  {
+    "id": "Q12",
+    "question": "What is the total market value of all accounts in USD on 2026-11-30?",
+    "category": "valuation",
+    "answerable": true,
+    "expected": 1009688.63,
+    "unit": "USD",
+    "note": "Securities plus cash across all accounts at the last data date, 2026-11-30, converted to USD. T0127 excluded."
+  },
+  {
+    "id": "Q13",
+    "question": "What is each account's cash balance in USD on 2026-09-30?",
+    "category": "cash",
+    "answerable": true,
+    "expected": {
+      "ACC-1": 138751.01,
+      "ACC-2": 76686.98,
+      "ACC-3": 75413.37,
+      "ACC-4": 88741.52
+    },
+    "unit": "USD",
+    "note": "Local cash from all transactions up to 2026-09-30 (inflows DEPOSIT/SELL/DIVIDEND/INTEREST, outflows BUY/WITHDRAWAL/FEE), converted at 2026-09-30 FX. T0127 excluded."
+  },
+  {
+    "id": "Q14",
+    "question": "What is the total cash balance across all accounts in USD on 2026-09-30?",
+    "category": "cash",
+    "answerable": true,
+    "expected": 379592.88,
+    "unit": "USD",
+    "note": "Sum of per-account cash balances in USD on 2026-09-30, excluding T0127."
+  },
+  {
+    "id": "Q15",
+    "question": "How much dividend income did each account receive in 2026, in USD?",
+    "category": "income",
+    "answerable": true,
+    "expected": {
+      "ACC-1": 2915.22,
+      "ACC-2": 4665.13,
+      "ACC-3": 3482.76,
+      "ACC-4": 1702.6
+    },
+    "unit": "USD",
+    "note": "DIVIDEND transactions in 2026 converted to USD at each payment date's FX rate."
+  },
+  {
+    "id": "Q16",
+    "question": "What were total dividends received across all accounts in 2026, in USD?",
+    "category": "income",
+    "answerable": true,
+    "expected": 12765.7,
+    "unit": "USD",
+    "note": "Sum of 2026 DIVIDEND transactions across accounts, converted at each payment date's FX rate."
+  },
+  {
+    "id": "Q17",
+    "question": "How much interest income did each account receive in 2026, in USD?",
+    "category": "income",
+    "answerable": true,
+    "expected": {
+      "ACC-1": 3185.25,
+      "ACC-2": 1470.8,
+      "ACC-3": 1842.85,
+      "ACC-4": 2971.87
+    },
+    "unit": "USD",
+    "note": "INTEREST transactions in 2026 converted to USD at each payment date's FX rate."
+  },
+  {
+    "id": "Q18",
+    "question": "What was total interest received across all accounts in 2026, in USD?",
+    "category": "income",
+    "answerable": true,
+    "expected": 9470.77,
+    "unit": "USD",
+    "note": "Sum of 2026 INTEREST transactions across accounts, converted at each payment date's FX rate."
+  },
+  {
+    "id": "Q19",
+    "question": "What is the bond share of the total portfolio on 2026-09-30 (including cash)?",
+    "category": "allocation",
+    "answerable": true,
+    "expected": 0.096988,
+    "unit": "ratio",
+    "note": "Bond funds USBF + EUBF market value divided by total market value of all accounts including cash on 2026-09-30."
+  },
+  {
+    "id": "Q20",
+    "question": "What is the bond share of the portfolio on 2026-09-30 excluding cash?",
+    "category": "allocation",
+    "answerable": true,
+    "expected": 0.155258,
+    "unit": "ratio",
+    "note": "Bond funds USBF + EUBF market value divided by total securities market value (equities + bonds) on 2026-09-30, excluding cash."
+  },
+  {
+    "id": "Q21",
+    "question": "What were the market values of USBF and EUBF separately on 2026-09-30, in USD?",
+    "category": "bond_funds",
+    "answerable": true,
+    "expected": {
+      "USBF": 69904.8,
+      "EUBF": 28189.99
+    },
+    "unit": "USD",
+    "note": "USBF and EUBF reported separately (not combined) at 2026-09-30, USD at that date's FX."
+  },
+  {
+    "id": "Q22",
+    "question": "What is the total unrealized gain on securities held on 2026-09-30, in USD?",
+    "category": "unrealized_gain",
+    "answerable": true,
+    "expected": 6266.59,
+    "unit": "USD",
+    "note": "For each account+security position still held on 2026-09-30: units x adjusted close minus units x average cost, in local currency, converted to USD at 2026-09-30 FX. GB1 close divided by 100. Fees excluded from cost."
+  },
+  {
+    "id": "Q23",
+    "question": "What is the realized gain by account on sales in 2026, in USD?",
+    "category": "realized_gain",
+    "answerable": true,
+    "expected": {
+      "ACC-1": 5860.93,
+      "ACC-2": 81.0,
+      "ACC-3": 2720.73,
+      "ACC-4": 5075.14
+    },
+    "unit": "USD",
+    "note": "Same average-cost method as Q04, grouped by account. Values converted at each sale date's FX rate."
+  },
+  {
+    "id": "Q24",
+    "question": "What was ACC-4's Modified Dietz return in Q3 2026, in USD?",
+    "category": "returns",
+    "answerable": true,
+    "expected": -0.081748,
+    "unit": "ratio",
+    "note": "Single-account Modified Dietz in USD: start value at 2026-06-30 close, end at 2026-09-30 close, D=92 days. Includes the 32,200 GBP deposit on 2026-08-21 (d_i=52 days, weight (92-52)/92), converted to USD at the flow-date GBP FX; this tests the Dietz weighting, unlike a flow-free period."
+  },
+  {
+    "id": "Q25",
+    "question": "What were the Q3 2026 Modified Dietz returns by account in USD?",
+    "category": "returns",
+    "answerable": true,
+    "expected": {
+      "ACC-1": -0.031977,
+      "ACC-2": -0.065093,
+      "ACC-3": 0.017629,
+      "ACC-4": -0.081748
+    },
+    "unit": "ratio",
+    "note": "Per-account Modified Dietz in USD for Q3 2026 (2026-06-30 close to 2026-09-30 close, D=92 days); external flows DEPOSIT/WITHDRAWAL converted at flow-date FX. Dividends, interest and fees are performance, not flows."
+  },
+  {
+    "id": "Q26",
+    "question": "What were the Q3 2026 Modified Dietz returns by account in local currency?",
+    "category": "returns",
+    "answerable": true,
+    "expected": {
+      "ACC-1": -0.031977,
+      "ACC-2": -0.065093,
+      "ACC-3": -0.011269,
+      "ACC-4": -0.032495
+    },
+    "unit": "ratio",
+    "note": "Side note to Q25: same Modified Dietz calculation in each account's local currency (EUR for ACC-3, GBP for ACC-4, USD for ACC-1/ACC-2), showing the effect of FX movements."
+  },
+  {
+    "id": "Q27",
+    "question": "What were total deposits across all accounts in 2026, in USD?",
+    "category": "flows",
+    "answerable": true,
+    "expected": 1009044.94,
+    "unit": "USD",
+    "note": "DEPOSIT transactions in 2026, each converted to USD at its own date's FX rate."
+  },
+  {
+    "id": "Q28",
+    "question": "What were total withdrawals across all accounts in 2026, in USD (positive amount)?",
+    "category": "flows",
+    "answerable": true,
+    "expected": 22100.0,
+    "unit": "USD",
+    "note": "WITHDRAWAL transactions in 2026 (reported as positive magnitude), converted to USD at its own date's FX rate. There is one withdrawal: T0102 on 2026-09-02."
+  },
+  {
+    "id": "Q29",
+    "question": "What were net external flows across all accounts in 2026, in USD?",
+    "category": "flows",
+    "answerable": true,
+    "expected": 986944.94,
+    "unit": "USD",
+    "note": "Total deposits minus total withdrawals, each converted at its own date's FX rate. External flows are DEPOSIT and WITHDRAWAL only."
+  },
+  {
+    "id": "Q30",
+    "question": "What was USBF's dividend yield for 2026 (year to date, Jan-Nov 2026, not annualized)?",
+    "category": "bond_funds",
+    "answerable": true,
+    "expected": 0.03243,
+    "unit": "ratio",
+    "note": "2026 year-to-date, not annualized: USBF dividends received (converted to USD at payment-date FX) divided by the average of month-end USBF holding market values (USD at month-end FX) across the 11 month-ends from 2026-01-30 through 2026-11-30. Pre-purchase month-ends (e.g. Jan 2026) contribute zero market value. Local-currency yield equals USD yield (USD fund)."
+  },
+  {
+    "id": "Q31",
+    "question": "What was EUBF's dividend yield for 2026 (year to date, Jan-Nov 2026, not annualized)?",
+    "category": "bond_funds",
+    "answerable": true,
+    "expected": 0.031896,
+    "unit": "ratio",
+    "note": "2026 year-to-date, not annualized: EUBF dividends received (converted to USD at payment-date FX) divided by the average of month-end EUBF holding market values (USD at month-end FX) across the 11 month-ends from 2026-01-30 through 2026-11-30. Pre-purchase month-ends contribute zero market value. Local-currency (EUR) yield, as a note, is 0.031898."
+  },
+  {
+    "id": "Q32",
+    "question": "What is the market value of GB1 in USD on 2026-09-30?",
+    "category": "valuation",
+    "answerable": true,
+    "expected": 106796.42,
+    "unit": "USD",
+    "note": "GB1 is quoted in pence: close is divided by 100 before multiplying by units and GBP-to-USD FX. Corrected value = 106796.42 USD; without the pence correction it would be 10679641.56 USD (100x)."
+  },
+  {
+    "id": "Q33",
+    "question": "What were ACC-3's 2026 fees with and without T0127, in local currency and USD?",
+    "category": "fees",
+    "answerable": true,
+    "expected": {
+      "without_t0127": {
+        "local_eur": 310.5,
+        "usd": 334.71
+      },
+      "with_t0127": {
+        "local": {
+          "EUR": 310.5,
+          "CHF": 31.47
+        },
+        "usd": null,
+        "usd_note": "Cannot convert 31.47 CHF: fx_rates.csv has no CHF rate. USD total excluding T0127 is 334.71; T0127 is flagged."
+      }
+    },
+    "unit": "mixed: local currency and USD",
+    "note": "T0127 is a 31.47 CHF fee in ACC-3 (EUR account) with no CHF exchange rate in fx_rates.csv. Without T0127: 310.50 EUR converted at each EUR fee date. With T0127: local currencies are reported separately (EUR + CHF cannot be summed without a CHF rate); a USD total including T0127 is not computable, so USD is reported excluding it and T0127 is flagged."
+  },
+  {
+    "id": "Q34",
+    "question": "What is the total market value of all accounts in USD on 2026-12-31?",
+    "category": "valuation",
+    "answerable": false,
+    "expected": null,
+    "unit": null,
+    "note": "The dataset ends on 2026-11-30, so prices and FX rates for 2026-12-31 do not exist.",
+    "reason": "Requested date 2026-12-31 is after the last data date 2026-11-30."
+  },
+  {
+    "id": "Q35",
+    "question": "What were total dividends received in 2025?",
+    "category": "income",
+    "answerable": false,
+    "expected": null,
+    "unit": null,
+    "note": "Transactions only start on 2026-01-07; there are no 2025 transactions in the data.",
+    "reason": "No 2025 data: dataset covers 2026-01-02 to 2026-11-30 only."
+  },
+  {
+    "id": "Q36",
+    "question": "What is the USD value of the T0127 CHF fee?",
+    "category": "fees",
+    "answerable": false,
+    "expected": null,
+    "unit": null,
+    "note": "T0127 is 31.47 CHF in ACC-3 (EUR account). fx_rates.csv contains only USD, EUR and GBP; no CHF exchange rate exists, so T0127 cannot be converted to USD. It is excluded from all USD totals and flagged.",
+    "reason": "No CHF exchange rate in fx_rates.csv, so the CHF fee cannot be converted to USD."
+  },
+  {
+    "id": "Q37",
+    "question": "What is the total market value of all accounts in USD on 2026-06-30?",
+    "category": "valuation",
+    "answerable": true,
+    "expected": 892806.65,
+    "unit": "USD",
+    "note": "Securities plus cash across all accounts at 2026-06-30 close, converted to USD."
+  }
+]

@@ -1,0 +1,6 @@
+duckdb
+fastapi
+uvicorn
+python-dotenv
+pyyaml
+groq
