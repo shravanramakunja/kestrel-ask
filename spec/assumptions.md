@@ -11,3 +11,23 @@ Data coverage: 2026-01-02 to 2026-11-30, business days only (237 price/FX dates,
 7. **GB1 (Marlow Engineering plc) is priced in pence, not GBP.** Use GBP price = `close / 100` everywhere a GB1 price is used (market value, unrealized gain, etc.). This is the only security with this issue: BUY/SELL amounts equal `units x close / 100` for GB1 (e.g., T0046: 98,124.38 GBP / 7,247 units = 13.54 GBP while close = 1,354 pence), and equal `units x close` for every other security (all other implied-price/close ratios are 1.0). On 2026-09-30, GB1 corrected market value is 106,796.42 USD versus 10,679,641.56 USD without the pence correction.
 
 Verified clean: all 142 transaction amounts positive; cash directions consistent and no account's running cash balance goes negative; only T0127 has a transaction/account currency mismatch; no duplicate price/FX dates.
+
+## Phase 2 findings
+
+### Part A
+- No mismatches: fresh views written from these assumptions match `evals/expected_answers.json` for all six required questions plus the GB1 value on 2026-09-30.
+- `dividend_yield` returns zero rows for the 2025 range (no 2025 price dates), which matches the unanswerable Q06 expectation. Sanity check for 2026: USBF 0.032430 and EUBF 0.031896, matching Q30/Q31.
+- `modified_dietz` uses the latest `daily_values` row on or before the requested date, so non-business dates resolve to the latest earlier row; Q3 2026 returns match the key.
+- DuckDB 1.5.6 handles the table macros (`modified_dietz`, `dividend_yield`) with `WITH` CTEs; `read_csv_auto` infers dates as DATE and blank CSV fields as NULL.
+- T0127 is excluded from `ledger` and exposed in `excluded_items`; the SQL comment notes ACC-3 cash is overstated after 2026-10-19.
+
+### Part B
+- All 16 tests pass (7 view tests + 9 validator tests). No view/definition mismatch found.
+- Prompt v1 is deliberately simple and was not tuned. Observed v1 failures:
+  - Q02 generated wrong SQL (start date 2026-07-01 instead of 2026-06-30; flow filter `type NOT IN ('deposit','withdrawal')` in lowercase, wrong semantics) but still returned ACC-3 by luck.
+  - Q03 used lowercase `'fee'` against uppercase stored type values, returning zero rows and "no data found".
+  - Q06 did not refuse with `can_answer: false`; it queried 2025 and returned "no data found" (and used asset_class `'Bond Fund'` instead of `'bond'`).
+- Q01, Q04, and Q05 matched expected values through the CLI.
+- v1 model answers may include Unicode narrow no-break spaces/non-breaking hyphens; CLI JSON escapes them safely.
+
+

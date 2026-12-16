@@ -1,2 +1,6 @@
 .env
 .commandcode/settings.local.json
+understanding/
+portfolio.duckdb
+__pycache__/
+.pytest_cache/
