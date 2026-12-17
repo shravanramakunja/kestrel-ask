@@ -1,0 +1,11 @@
+runs:
+  - name: v1
+    prompt_version: v1
+    delay_s: 2
+    price_in_per_m: 0.17
+    price_out_per_m: 0.36
+  - name: v2
+    prompt_version: v2
+    delay_s: 2
+    price_in_per_m: 0.17
+    price_out_per_m: 0.36
