@@ -1,0 +1,67 @@
+{
+  "retry_date": "2026-12-17",
+  "model": "openai/gpt-oss-20b",
+  "prompt_version": "v2",
+  "questions": [
+    {
+      "id": "Q22",
+      "category": "unrealized_gain",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "WITH buys AS (\n    SELECT account_id, security_id,\n           SUM(units) AS total_units,\n           SUM(ABS(amount)) AS total_cost\n    FROM transactions\n    WHERE type = 'BUY' AND date <= '2026-09-30'\n    GROUP BY account_id, security_id\n),\n sells AS (\n    SELECT account_id, security_id,\n           SUM(units) AS total_sold\n    FROM transactions\n    WHERE type = 'SELL' AND date <= '2026-09-30'\n    GROUP BY account_id, security_id\n),\n positions AS (\n    SELECT b.account_id,\n           b.security_id,\n           b.total_units - COALESCE(s.total_sold, 0) AS units_held,\n           b.total_cost / b.total_units AS avg_cost_local\n    FROM buys b\n    LEFT JOIN sells s ON b.account_id = s.account_id AND b.security_id = s.security_id\n    WHERE b.total_units - COALESCE(s.total_sold, 0) > 0\n),\n current_price AS (\n    SELECT security_id, close_local\n    FROM prices_fixed\n    WHERE date = '2026-09-30'\n),\n fx AS (\n    SELECT currency, rate_to_usd\n    FROM fx_rates\n    WHERE date = '2026-09-30'\n),\n security_currency AS (\n    SELECT security_id, currency\n    FROM securities\n)\nSELECT SUM((p.units_held * cp.close_local - p.units_held * p.avg_cost_local) * f.rate_to_usd) AS unrealized_gain_usd\nFROM positions p\nJOIN current_price cp ON p.security_id = cp.security_id\nJOIN security_currency sc ON p.security_id = sc.security_id\nJOIN fx f ON sc.currency = f.currency",
+      "rows": [
+        {
+          "unrealized_gain_usd": 6266.593403311279
+        }
+      ],
+      "answer": "The total unrealized gain on securities held on 2026\u201109\u201130 is 6,266.59\u202fUSD.",
+      "tokens_in": 1835,
+      "tokens_out": 4071,
+      "latency_s": 11.532,
+      "retries": 1,
+      "cost_usd": 0.00177751,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "prices_fixed",
+        "securities",
+        "transactions",
+        "fx_rates"
+      ]
+    },
+    {
+      "id": "Q33",
+      "category": "fees",
+      "passed": false,
+      "flags": [],
+      "can_answer": true,
+      "sql": "WITH fee_txns AS (SELECT t.txn_id, t.date, t.amount, t.currency FROM transactions t JOIN accounts a ON t.account_id = a.account_id WHERE a.account_id = 'ACC-3' AND t.type = 'FEE' AND t.date BETWEEN '2026-01-02' AND '2026-11-30') SELECT SUM(f.amount) AS total_fees_local_with, SUM(f.amount * COALESCE(fr.rate_to_usd, 1)) AS total_fees_usd_with, SUM(CASE WHEN f.txn_id <> 'T0127' THEN f.amount END) AS total_fees_local_without, SUM(CASE WHEN f.txn_id <> 'T0127' THEN f.amount * COALESCE(fr.rate_to_usd, 1) END) AS total_fees_usd_without FROM fee_txns f LEFT JOIN fx_rates fr ON f.currency = fr.currency AND f.date = fr.date",
+      "rows": [
+        {
+          "total_fees_local_with": 341.97,
+          "total_fees_usd_with": 366.18467799999996,
+          "total_fees_local_without": 310.5,
+          "total_fees_usd_without": 334.714678
+        }
+      ],
+      "answer": "ACC\u20113\u2019s 2026 fees were 341.97 local and 366.18\u202fUSD with T0127, and 310.50 local and 334.71\u202fUSD without T0127, noting that T0127 was excluded from the totals.",
+      "tokens_in": 1085,
+      "tokens_out": 1918,
+      "latency_s": 3.24,
+      "retries": 0,
+      "cost_usd": 0.0008749299999999999,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "accounts",
+        "transactions",
+        "fx_rates"
+      ]
+    }
+  ],
+  "prices": {
+    "price_in_per_m": 0.17,
+    "price_out_per_m": 0.36
+  }
+}

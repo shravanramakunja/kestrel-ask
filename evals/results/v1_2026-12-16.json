@@ -1,0 +1,1028 @@
+{
+  "run": "v1",
+  "prompt_version": "v1",
+  "model": "openai/gpt-oss-20b",
+  "date": "2026-12-16",
+  "git_commit": "3c43f02ac842ee236608711b4172c8e0cb739132",
+  "prices": {
+    "price_in_per_m": 0.17,
+    "price_out_per_m": 0.36
+  },
+  "questions": [
+    {
+      "id": "Q01",
+      "category": "valuation",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT SUM(total_usd) AS total_market_value_usd FROM daily_values WHERE date='2026-09-30'",
+      "rows": [
+        {
+          "total_market_value_usd": 1011411.526573
+        }
+      ],
+      "answer": "The total market value of all accounts in USD on 2026\u201109\u201130 is 1,011,411.53\u202fUSD, excluding the CHF fee of 31.47\u202fCHF (T0127) which was omitted from the ledger and all USD/local totals.",
+      "tokens_in": 754,
+      "tokens_out": 659,
+      "latency_s": 2.258,
+      "retries": 0,
+      "cost_usd": 0.00036542,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q02",
+      "category": "returns",
+      "passed": true,
+      "flags": [
+        "right_answer_wrong_path"
+      ],
+      "can_answer": true,
+      "sql": "WITH start_vals AS (\n  SELECT account_id, total_usd AS total_start\n  FROM daily_values\n  WHERE date = '2026-07-01'\n),\nend_vals AS (\n  SELECT account_id, total_usd AS total_end\n  FROM daily_values\n  WHERE date = '2026-09-30'\n),\nflows AS (\n  SELECT account_id, SUM(cash_effect_usd) AS net_flow\n  FROM ledger\n  WHERE date BETWEEN '2026-07-01' AND '2026-09-30'\n    AND type NOT IN ('deposit','withdrawal')\n  GROUP BY account_id\n),\nreturns AS (\n  SELECT s.account_id,\n         (e.total_end - s.total_start - COALESCE(f.net_flow,0)) / s.total_start AS return\n  FROM start_vals s\n  JOIN end_vals e USING (account_id)\n  LEFT JOIN flows f USING (account_id)\n)\nSELECT account_id\nFROM returns\nORDER BY return DESC\nLIMIT 1",
+      "rows": [
+        {
+          "account_id": "ACC-3"
+        }
+      ],
+      "answer": "ACC-3 had the highest Q3\u202f2026 return, with the T0127 fee of 31.47\u202fCHF excluded.",
+      "tokens_in": 740,
+      "tokens_out": 1187,
+      "latency_s": 2.843,
+      "retries": 0,
+      "cost_usd": 0.0005531199999999999,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "ledger",
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q03",
+      "category": "fees",
+      "passed": false,
+      "flags": [],
+      "can_answer": true,
+      "sql": "WITH fee_txns AS (SELECT t.account_id, t.amount, t.currency, t.date FROM transactions t WHERE t.type = 'fee' AND t.date BETWEEN '2026-01-01' AND '2026-12-31') SELECT a.account_id, COALESCE(SUM(f.amount * r.rate_to_usd), 0) AS fee_usd FROM accounts a LEFT JOIN fee_txns f ON a.account_id = f.account_id LEFT JOIN fx_rates r ON f.currency = r.currency AND f.date = r.date GROUP BY a.account_id ORDER BY a.account_id",
+      "rows": [
+        {
+          "account_id": "ACC-1",
+          "fee_usd": 0.0
+        },
+        {
+          "account_id": "ACC-2",
+          "fee_usd": 0.0
+        },
+        {
+          "account_id": "ACC-3",
+          "fee_usd": 0.0
+        },
+        {
+          "account_id": "ACC-4",
+          "fee_usd": 0.0
+        }
+      ],
+      "answer": "In 2026, ACC-1 paid 0.00\u202fUSD, ACC-2 paid 0.00\u202fUSD, ACC-3 paid 0.00\u202fUSD, and ACC-4 paid 0.00\u202fUSD in fees.",
+      "tokens_in": 778,
+      "tokens_out": 1442,
+      "latency_s": 2.906,
+      "retries": 0,
+      "cost_usd": 0.00065138,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "accounts",
+        "transactions",
+        "fx_rates"
+      ]
+    },
+    {
+      "id": "Q04",
+      "category": "realized_gain",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT SUM(gain_usd) AS total_gain_usd FROM realized_gains WHERE year(date)=2026",
+      "rows": [
+        {
+          "total_gain_usd": 13737.805471199381
+        }
+      ],
+      "answer": "The realized gain on all sales in 2026 is 13,737.81\u202fUSD.",
+      "tokens_in": 743,
+      "tokens_out": 539,
+      "latency_s": 1.873,
+      "retries": 0,
+      "cost_usd": 0.00032034999999999995,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "realized_gains"
+      ]
+    },
+    {
+      "id": "Q05",
+      "category": "allocation",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT SUM(equity_usd) / SUM(total_usd) AS equity_share FROM daily_values WHERE date='2026-06-30'",
+      "rows": [
+        {
+          "equity_share": 0.7558914036105095
+        }
+      ],
+      "answer": "The equity share of the total portfolio on 2026\u201106\u201130 is 75.59%.",
+      "tokens_in": 743,
+      "tokens_out": 553,
+      "latency_s": 1.885,
+      "retries": 0,
+      "cost_usd": 0.00032539,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q06",
+      "category": "bond_funds",
+      "passed": false,
+      "flags": [
+        "error"
+      ],
+      "can_answer": null,
+      "sql": null,
+      "rows": [],
+      "answer": null,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "latency_s": 0.0,
+      "retries": 0,
+      "cost_usd": 0.0,
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01ma00bmfeeykr6habbq9bw8se` service tier `on_demand` on requests per minute (RPM): Limit 10, Used 10, Requested 1. Please try again in 6s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'requests', 'code': 'rate_limit_exceeded'}}",
+      "sentence_faithful": false,
+      "views_used": []
+    },
+    {
+      "id": "Q07",
+      "category": "allocation",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT 1.0 * SUM(equity_usd) / NULLIF(SUM(equity_usd) + SUM(bond_usd), 0) AS equity_share FROM daily_values WHERE date = '2026-06-30'",
+      "rows": [
+        {
+          "equity_share": 0.7937372405837418
+        }
+      ],
+      "answer": "The equity share of the portfolio on 2026\u201106\u201130 excluding cash is 79.37\u202f%, with the T0127 fee of 31.47\u202fCHF excluded from the ledger and all USD/local totals.",
+      "tokens_in": 745,
+      "tokens_out": 893,
+      "latency_s": 11.127,
+      "retries": 0,
+      "cost_usd": 0.00044813000000000003,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q08",
+      "category": "valuation",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT account_id, total_usd FROM daily_values WHERE date='2026-03-31'",
+      "rows": [
+        {
+          "account_id": "ACC-1",
+          "total_usd": 196990.86
+        },
+        {
+          "account_id": "ACC-2",
+          "total_usd": 247092.11
+        },
+        {
+          "account_id": "ACC-3",
+          "total_usd": 221062.39734
+        },
+        {
+          "account_id": "ACC-4",
+          "total_usd": 203360.72444000002
+        }
+      ],
+      "answer": "The market values on 2026\u201103\u201131 were ACC\u20111: 196,990.86\u202fUSD, ACC\u20112: 247,092.11\u202fUSD, ACC\u20113: 221,062.40\u202fUSD, and ACC\u20114: 203,360.72\u202fUSD.",
+      "tokens_in": 792,
+      "tokens_out": 596,
+      "latency_s": 14.562,
+      "retries": 0,
+      "cost_usd": 0.0003492,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q09",
+      "category": "valuation",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT account_id, total_usd FROM daily_values WHERE date = DATE '2026-06-30'",
+      "rows": [
+        {
+          "account_id": "ACC-1",
+          "total_usd": 215982.02000000002
+        },
+        {
+          "account_id": "ACC-2",
+          "total_usd": 266149.55999999994
+        },
+        {
+          "account_id": "ACC-3",
+          "total_usd": 203197.81648799998
+        },
+        {
+          "account_id": "ACC-4",
+          "total_usd": 207477.252231
+        }
+      ],
+      "answer": "The market values on 2026\u201106\u201130 were ACC\u20111: 215,982.02\u202fUSD, ACC\u20112: 266,149.56\u202fUSD, ACC\u20113: 203,197.82\u202fUSD, and ACC\u20114: 207,477.25\u202fUSD.",
+      "tokens_in": 792,
+      "tokens_out": 595,
+      "latency_s": 14.274,
+      "retries": 0,
+      "cost_usd": 0.00034884,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q10",
+      "category": "valuation",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT account_id, total_usd FROM daily_values WHERE date='2026-09-30'",
+      "rows": [
+        {
+          "account_id": "ACC-1",
+          "total_usd": 311860.66000000003
+        },
+        {
+          "account_id": "ACC-2",
+          "total_usd": 227162.91999999998
+        },
+        {
+          "account_id": "ACC-3",
+          "total_usd": 245623.53370499995
+        },
+        {
+          "account_id": "ACC-4",
+          "total_usd": 226764.41286799998
+        }
+      ],
+      "answer": "The market values on 2026\u201109\u201130 were ACC\u20111: 311,860.66\u202fUSD, ACC\u20112: 227,162.92\u202fUSD, ACC\u20113: 245,623.53\u202fUSD, and ACC\u20114: 226,764.41\u202fUSD.",
+      "tokens_in": 792,
+      "tokens_out": 540,
+      "latency_s": 14.054,
+      "retries": 0,
+      "cost_usd": 0.00032903999999999995,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q11",
+      "category": "valuation",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT account_id, total_usd FROM daily_values WHERE date='2026-11-30'",
+      "rows": [
+        {
+          "account_id": "ACC-1",
+          "total_usd": 313333.23
+        },
+        {
+          "account_id": "ACC-2",
+          "total_usd": 237409.60999999993
+        },
+        {
+          "account_id": "ACC-3",
+          "total_usd": 230040.78312399995
+        },
+        {
+          "account_id": "ACC-4",
+          "total_usd": 228905.006225
+        }
+      ],
+      "answer": "On 2026-11-30, the market values were ACC\u20111: 313,333.23\u202fUSD, ACC\u20112: 237,409.61\u202fUSD, ACC\u20113: 230,040.78\u202fUSD, ACC\u20114: 228,905.01\u202fUSD, noting that the excluded fee T0127 of 31.47\u202fCHF is not included and ACC\u20113 cash is overstated by this fee after 2026\u201110\u201119.",
+      "tokens_in": 792,
+      "tokens_out": 870,
+      "latency_s": 14.274,
+      "retries": 0,
+      "cost_usd": 0.00044783999999999997,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q12",
+      "category": "valuation",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT SUM(total_usd) AS total_market_value_usd FROM daily_values WHERE date='2026-11-30'",
+      "rows": [
+        {
+          "total_market_value_usd": 1009688.6293489998
+        }
+      ],
+      "answer": "The total market value of all accounts in USD on 2026\u201111\u201130 is 1,009,688.63\u202fUSD, excluding the CHF fee of 31.47\u202fCHF (T0127) which was omitted from the ledger and all USD/local totals.",
+      "tokens_in": 754,
+      "tokens_out": 537,
+      "latency_s": 13.949,
+      "retries": 0,
+      "cost_usd": 0.0003215,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q13",
+      "category": "cash",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT account_id, cash_usd FROM daily_values WHERE date = '2026-09-30'",
+      "rows": [
+        {
+          "account_id": "ACC-1",
+          "cash_usd": 138751.01000000004
+        },
+        {
+          "account_id": "ACC-2",
+          "cash_usd": 76686.97999999997
+        },
+        {
+          "account_id": "ACC-3",
+          "cash_usd": 75413.36965499996
+        },
+        {
+          "account_id": "ACC-4",
+          "cash_usd": 88741.52224
+        }
+      ],
+      "answer": "On 2026\u201109\u201130, ACC\u20111 had 138,751.01\u202fUSD, ACC\u20112 had 76,686.98\u202fUSD, ACC\u20113 had 75,413.37\u202fUSD, and ACC\u20114 had 88,741.52\u202fUSD.",
+      "tokens_in": 790,
+      "tokens_out": 511,
+      "latency_s": 14.166,
+      "retries": 0,
+      "cost_usd": 0.00031826,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q14",
+      "category": "cash",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT SUM(cash_usd) AS total_cash_usd FROM daily_values WHERE date='2026-09-30'",
+      "rows": [
+        {
+          "total_cash_usd": 379592.88189499994
+        }
+      ],
+      "answer": "The total cash balance across all accounts in USD on 2026\u201109\u201130 is 379,592.88\u202fUSD, excluding the CHF fee of 31.47\u202fCHF.",
+      "tokens_in": 751,
+      "tokens_out": 998,
+      "latency_s": 14.876,
+      "retries": 0,
+      "cost_usd": 0.00048695,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q15",
+      "category": "income",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "WITH dividends AS (SELECT account_id, SUM(cash_effect_usd) AS dividend_usd FROM ledger WHERE type = 'DIVIDEND' AND date >= DATE '2026-01-02' AND date <= DATE '2026-11-30' GROUP BY account_id) SELECT a.account_id, COALESCE(d.dividend_usd, 0) AS dividend_usd FROM accounts a LEFT JOIN dividends d ON a.account_id = d.account_id ORDER BY a.account_id",
+      "rows": [
+        {
+          "account_id": "ACC-1",
+          "dividend_usd": 2915.2200000000003
+        },
+        {
+          "account_id": "ACC-2",
+          "dividend_usd": 4665.13
+        },
+        {
+          "account_id": "ACC-3",
+          "dividend_usd": 3482.756297000001
+        },
+        {
+          "account_id": "ACC-4",
+          "dividend_usd": 1702.597272
+        }
+      ],
+      "answer": "In 2026, ACC-1 received 2,915.22\u202fUSD, ACC-2 received 4,665.13\u202fUSD, ACC-3 received 3,482.76\u202fUSD, and ACC-4 received 1,702.60\u202fUSD.",
+      "tokens_in": 786,
+      "tokens_out": 1317,
+      "latency_s": 15.512,
+      "retries": 0,
+      "cost_usd": 0.00060774,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "ledger",
+        "accounts"
+      ]
+    },
+    {
+      "id": "Q16",
+      "category": "income",
+      "passed": false,
+      "flags": [
+        "wrong_refusal"
+      ],
+      "can_answer": false,
+      "sql": "SELECT SUM(cash_effect_usd) AS total_dividends_usd FROM ledger WHERE type = 'DIVIDEND' AND date >= '2026-01-02' AND date <= '2026-11-30",
+      "rows": [],
+      "answer": "SQL error after retry: Parser Error: unterminated quoted string at or near \"'2026-11-30\"\n\nLINE 1: ... WHERE type = 'DIVIDEND' AND date >= '2026-01-02' AND date <= '2026-11-30\n                                                                         ^",
+      "tokens_in": 1168,
+      "tokens_out": 1015,
+      "latency_s": 14.758,
+      "retries": 1,
+      "cost_usd": 0.0005639600000000001,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "ledger"
+      ]
+    },
+    {
+      "id": "Q17",
+      "category": "income",
+      "passed": false,
+      "flags": [],
+      "can_answer": true,
+      "sql": "WITH tx AS (\n  SELECT t.account_id,\n         t.amount,\n         t.currency,\n         t.date,\n         COALESCE(f.rate_to_usd, 1) AS fx\n  FROM transactions t\n  LEFT JOIN fx_rates f\n    ON f.currency = t.currency\n   AND f.date = t.date\n  WHERE t.type = 'interest'\n    AND t.date BETWEEN DATE '2026-01-01' AND DATE '2026-12-31'\n)\nSELECT account_id,\n       SUM(amount * fx) AS interest_usd\nFROM tx\nGROUP BY account_id",
+      "rows": [],
+      "answer": "no data found",
+      "tokens_in": 525,
+      "tokens_out": 535,
+      "latency_s": 7.422,
+      "retries": 0,
+      "cost_usd": 0.00028185,
+      "error": null,
+      "sentence_faithful": true,
+      "views_used": [
+        "transactions",
+        "fx_rates"
+      ]
+    },
+    {
+      "id": "Q18",
+      "category": "income",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "WITH interest_txns AS (\n  SELECT t.txn_id, t.date, t.amount, t.currency\n  FROM transactions t\n  WHERE t.type ILIKE '%interest%'\n    AND t.date BETWEEN DATE '2026-01-01' AND DATE '2026-12-31'\n)\nSELECT SUM(t.amount * f.rate_to_usd) AS total_interest_usd\nFROM interest_txns t\nJOIN fx_rates f\n  ON f.currency = t.currency\n  AND f.date = t.date",
+      "rows": [
+        {
+          "total_interest_usd": 9470.773512999998
+        }
+      ],
+      "answer": "The total interest received across all accounts in 2026 was 9,470.77\u202fUSD.",
+      "tokens_in": 743,
+      "tokens_out": 924,
+      "latency_s": 14.472,
+      "retries": 0,
+      "cost_usd": 0.00045894999999999996,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "transactions",
+        "fx_rates"
+      ]
+    },
+    {
+      "id": "Q19",
+      "category": "allocation",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT SUM(bond_usd) / SUM(total_usd) AS bond_share FROM daily_values WHERE date = DATE '2026-09-30'",
+      "rows": [
+        {
+          "bond_share": 0.09698801133142897
+        }
+      ],
+      "answer": "The bond share of the total portfolio on 2026\u201109\u201130 (including cash) is 9.70%.",
+      "tokens_in": 748,
+      "tokens_out": 864,
+      "latency_s": 14.76,
+      "retries": 0,
+      "cost_usd": 0.0004382,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q20",
+      "category": "allocation",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT SUM(bond_usd) / NULLIF(SUM(equity_usd + bond_usd),0) AS bond_share FROM daily_values WHERE date = '2026-09-30'",
+      "rows": [
+        {
+          "bond_share": 0.1552578313829169
+        }
+      ],
+      "answer": "The bond share of the portfolio on 2026\u201109\u201130 excluding cash is 15.53%, with the excluded fee of 31.47\u202fCHF not included.",
+      "tokens_in": 744,
+      "tokens_out": 1133,
+      "latency_s": 15.134,
+      "retries": 0,
+      "cost_usd": 0.00053436,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    },
+    {
+      "id": "Q21",
+      "category": "bond_funds",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "WITH net_units AS (\n  SELECT security_id,\n         SUM(CASE WHEN type = 'BUY' THEN units\n                  WHEN type = 'SELL' THEN -units\n                  ELSE 0 END) AS net_units\n  FROM transactions\n  WHERE date <= DATE '2026-09-30'\n  GROUP BY security_id\n),\nprice_info AS (\n  SELECT p.security_id, p.close AS price_local, s.currency\n  FROM prices p\n  JOIN securities s ON p.security_id = s.security_id\n  WHERE p.date = DATE '2026-09-30'\n),\nfx AS (\n  SELECT currency, rate_to_usd\n  FROM fx_rates\n  WHERE date = DATE '2026-09-30'\n)\nSELECT nu.security_id,\n       nu.net_units * pi.price_local * fx.rate_to_usd AS value_usd\nFROM net_units nu\nJOIN price_info pi ON nu.security_id = pi.security_id\nJOIN fx ON pi.currency = fx.currency\nWHERE nu.security_id IN ('USBF','EUBF')",
+      "rows": [
+        {
+          "security_id": "USBF",
+          "value_usd": 69904.8
+        },
+        {
+          "security_id": "EUBF",
+          "value_usd": 28189.9926
+        }
+      ],
+      "answer": "The market value of USBF was 69,904.80\u202fUSD and that of EUBF was 28,189.99\u202fUSD on 2026\u201109\u201130.",
+      "tokens_in": 779,
+      "tokens_out": 1311,
+      "latency_s": 14.745,
+      "retries": 0,
+      "cost_usd": 0.00060439,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "securities",
+        "transactions",
+        "prices",
+        "fx_rates"
+      ]
+    },
+    {
+      "id": "Q22",
+      "category": "unrealized_gain",
+      "passed": false,
+      "flags": [],
+      "can_answer": true,
+      "sql": "WITH tx AS (\n  SELECT t.security_id,\n         SUM(CASE WHEN t.type = 'BUY' THEN t.units ELSE 0 END) AS units_bought,\n         SUM(CASE WHEN t.type = 'SELL' THEN t.units ELSE 0 END) AS units_sold,\n         SUM(CASE WHEN t.type = 'BUY' THEN t.amount * fr.rate_to_usd ELSE 0 END) AS cost_usd\n  FROM transactions t\n  JOIN fx_rates fr ON fr.currency = t.currency AND fr.date = t.date\n  WHERE t.date <= DATE '2026-09-30'\n  GROUP BY t.security_id\n),\nholdings AS (\n  SELECT security_id,\n         units_bought - units_sold AS units_held,\n         CASE WHEN units_bought > 0 THEN cost_usd / units_bought ELSE 0 END AS avg_cost_usd\n  FROM tx\n  WHERE units_bought > 0\n),\nprice_usd AS (\n  SELECT p.security_id,\n         p.close * fr.rate_to_usd AS price_usd\n  FROM prices p\n  JOIN securities s ON p.security_id = s.security_id\n  JOIN fx_rates fr ON fr.currency = s.currency AND fr.date = p.date\n  WHERE p.date = DATE '2026-09-30'\n)\nSELECT SUM(h.units_held * (pu.price_usd - h.avg_cost_usd)) AS unrealized_gain_usd\nFROM holdings h\nJOIN price_usd pu ON h.security_id = pu.security_id\nWHERE h.units_held > 0",
+      "rows": [
+        {
+          "unrealized_gain_usd": 10575601.715331689
+        }
+      ],
+      "answer": "The total unrealized gain on securities held on 2026\u201109\u201130 is 10,575,601.72\u202fUSD.",
+      "tokens_in": 759,
+      "tokens_out": 2511,
+      "latency_s": 16.511,
+      "retries": 0,
+      "cost_usd": 0.0010329900000000001,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "securities",
+        "transactions",
+        "prices",
+        "fx_rates"
+      ]
+    },
+    {
+      "id": "Q23",
+      "category": "realized_gain",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT account_id, SUM(gain_usd) AS realized_gain_usd FROM realized_gains WHERE date >= '2026-01-01' AND date <= '2026-12-31' GROUP BY account_id ORDER BY account_id",
+      "rows": [
+        {
+          "account_id": "ACC-1",
+          "realized_gain_usd": 5860.929805199383
+        },
+        {
+          "account_id": "ACC-2",
+          "realized_gain_usd": 81.0
+        },
+        {
+          "account_id": "ACC-3",
+          "realized_gain_usd": 2720.7336420000015
+        },
+        {
+          "account_id": "ACC-4",
+          "realized_gain_usd": 5075.142023999997
+        }
+      ],
+      "answer": "The realized gains by account on sales in 2026 are: ACC-1: 5,860.93 USD, ACC-2: 81.00 USD, ACC-3: 2,720.73 USD, ACC-4: 5,075.14 USD.",
+      "tokens_in": 787,
+      "tokens_out": 604,
+      "latency_s": 14.363,
+      "retries": 0,
+      "cost_usd": 0.00035123,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "realized_gains"
+      ]
+    },
+    {
+      "id": "Q24",
+      "category": "returns",
+      "passed": false,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT return_usd FROM modified_dietz('2026-07-01'::DATE,'2026-09-30'::DATE) WHERE account_id='ACC-4'",
+      "rows": [
+        {
+          "return_usd": -0.07198942031593339
+        }
+      ],
+      "answer": "ACC-4's Modified Dietz return in Q3\u202f2026 was\u202f-7.20%.",
+      "tokens_in": 1464,
+      "tokens_out": 872,
+      "latency_s": 22.34,
+      "retries": 1,
+      "cost_usd": 0.0005628,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "modified_dietz"
+      ]
+    },
+    {
+      "id": "Q25",
+      "category": "returns",
+      "passed": false,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT account_id, return_usd FROM modified_dietz(DATE '2026-07-01', DATE '2026-09-30')",
+      "rows": [
+        {
+          "account_id": "ACC-1",
+          "return_usd": -0.04220982263168982
+        },
+        {
+          "account_id": "ACC-2",
+          "return_usd": -0.07390847815768432
+        },
+        {
+          "account_id": "ACC-3",
+          "return_usd": 0.017946715046231233
+        },
+        {
+          "account_id": "ACC-4",
+          "return_usd": -0.07198942031593339
+        }
+      ],
+      "answer": "The Q3\u202f2026 Modified Dietz returns were ACC\u20111\u202f:\u202f-4.22\u202f%, ACC\u20112\u202f:\u202f-7.39\u202f%, ACC\u20113\u202f:\u202f1.79\u202f%, ACC\u20114\u202f:\u202f-7.20\u202f%, with the excluded item T0127 (31.47\u202fCHF) omitted from USD totals, overstating ACC\u20113 cash after\u202f2026\u201110\u201119.",
+      "tokens_in": 1483,
+      "tokens_out": 1301,
+      "latency_s": 23.243,
+      "retries": 1,
+      "cost_usd": 0.00072047,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "modified_dietz"
+      ]
+    },
+    {
+      "id": "Q26",
+      "category": "returns",
+      "passed": false,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT account_id, currency, return_local FROM modified_dietz('2026-07-01'::DATE, '2026-09-30'::DATE)",
+      "rows": [
+        {
+          "account_id": "ACC-1",
+          "currency": "USD",
+          "return_local": -0.04220982263168982
+        },
+        {
+          "account_id": "ACC-2",
+          "currency": "USD",
+          "return_local": -0.07390847815768432
+        },
+        {
+          "account_id": "ACC-3",
+          "currency": "EUR",
+          "return_local": -0.010917026983279053
+        },
+        {
+          "account_id": "ACC-4",
+          "currency": "GBP",
+          "return_local": -0.022435066594727496
+        }
+      ],
+      "answer": "The Q3\u202f2026 Modified Dietz returns were\u202f-4.22\u202f% for ACC\u20111,\u202f-7.39\u202f% for ACC\u20112,\u202f-1.09\u202f% for ACC\u20113, and\u202f-2.24\u202f% for ACC\u20114.",
+      "tokens_in": 1497,
+      "tokens_out": 939,
+      "latency_s": 21.392,
+      "retries": 1,
+      "cost_usd": 0.00059253,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "modified_dietz"
+      ]
+    },
+    {
+      "id": "Q27",
+      "category": "flows",
+      "passed": false,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT SUM(cash_effect_usd) AS total_deposits_usd FROM ledger WHERE type='deposit' AND date BETWEEN '2026-01-02' AND '2026-11-30'",
+      "rows": [],
+      "answer": "no data found",
+      "tokens_in": 524,
+      "tokens_out": 424,
+      "latency_s": 7.047,
+      "retries": 0,
+      "cost_usd": 0.00024172,
+      "error": null,
+      "sentence_faithful": true,
+      "views_used": [
+        "ledger"
+      ]
+    },
+    {
+      "id": "Q28",
+      "category": "flows",
+      "passed": false,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT SUM(ABS(cash_effect_usd)) AS total_withdrawals_usd FROM ledger WHERE type = 'withdrawal' AND date >= '2026-01-01' AND date <= '2026-12-31'",
+      "rows": [],
+      "answer": "no data found",
+      "tokens_in": 527,
+      "tokens_out": 701,
+      "latency_s": 17.063,
+      "retries": 0,
+      "cost_usd": 0.00034195,
+      "error": null,
+      "sentence_faithful": true,
+      "views_used": [
+        "ledger"
+      ]
+    },
+    {
+      "id": "Q29",
+      "category": "flows",
+      "passed": false,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT SUM(cash_effect_usd) AS net_external_flows_usd FROM ledger WHERE date >= '2026-01-02' AND date <= '2026-11-30'",
+      "rows": [
+        {
+          "net_external_flows_usd": 440990.56055900006
+        }
+      ],
+      "answer": "Net external flows across all accounts in 2026 were 440,990.56\u202fUSD, excluding the CHF fee of 31.47\u202fCHF (T0127) which was omitted from the ledger and all USD/local totals.",
+      "tokens_in": 745,
+      "tokens_out": 1047,
+      "latency_s": 14.495,
+      "retries": 0,
+      "cost_usd": 0.0005035700000000001,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "ledger"
+      ]
+    },
+    {
+      "id": "Q30",
+      "category": "bond_funds",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT security_id, dividends_usd, average_month_end_value_usd, yield_fraction FROM dividend_yield('2026-01-01', '2026-11-30') WHERE security_id = 'USBF'",
+      "rows": [
+        {
+          "security_id": "USBF",
+          "dividends_usd": 2958.15,
+          "average_month_end_value_usd": 91217.01181818183,
+          "yield_fraction": 0.03242980603109789
+        }
+      ],
+      "answer": "USBF's dividend yield for 2026 year to date (Jan\u2011Nov) was 3.24%.",
+      "tokens_in": 792,
+      "tokens_out": 954,
+      "latency_s": 14.99,
+      "retries": 0,
+      "cost_usd": 0.00047808,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "dividend_yield"
+      ]
+    },
+    {
+      "id": "Q31",
+      "category": "bond_funds",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT security_id, dividends_usd, average_month_end_value_usd, yield_fraction FROM dividend_yield('2026-01-01', '2026-11-30') WHERE security_id = 'EUBF'",
+      "rows": [
+        {
+          "security_id": "EUBF",
+          "dividends_usd": 1411.9769150000002,
+          "average_month_end_value_usd": 44268.01966509091,
+          "yield_fraction": 0.031896093967660896
+        }
+      ],
+      "answer": "EUBF\u2019s dividend yield for 2026 year\u2011to\u2011date (Jan\u2011Nov) was 3.19%.",
+      "tokens_in": 795,
+      "tokens_out": 1023,
+      "latency_s": 14.871,
+      "retries": 0,
+      "cost_usd": 0.00050343,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "dividend_yield"
+      ]
+    },
+    {
+      "id": "Q32",
+      "category": "valuation",
+      "passed": false,
+      "flags": [],
+      "can_answer": true,
+      "sql": "WITH holdings AS (SELECT SUM(units) AS units FROM transactions WHERE security_id = 'GB1' AND date <= DATE '2026-09-30'), price AS (SELECT close FROM prices WHERE security_id = 'GB1' AND date = DATE '2026-09-30'), sec AS (SELECT currency FROM securities WHERE security_id = 'GB1'), fx AS (SELECT rate_to_usd FROM fx_rates WHERE currency = (SELECT currency FROM sec) AND date = DATE '2026-09-30') SELECT holdings.units * price.close * fx.rate_to_usd AS market_value_usd FROM holdings, price, fx",
+      "rows": [
+        {
+          "market_value_usd": 10679641.5586
+        }
+      ],
+      "answer": "The market value of GB1 in USD on 2026\u201109\u201130 is 10,679,641.56\u202fUSD.",
+      "tokens_in": 751,
+      "tokens_out": 702,
+      "latency_s": 15.2,
+      "retries": 0,
+      "cost_usd": 0.00038039,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "securities",
+        "transactions",
+        "prices",
+        "fx_rates"
+      ]
+    },
+    {
+      "id": "Q33",
+      "category": "fees",
+      "passed": false,
+      "flags": [],
+      "can_answer": true,
+      "sql": "WITH fees AS (\n  SELECT\n    CASE WHEN type = 'T0127' THEN 'with' ELSE 'without' END AS category,\n    SUM(cash_effect_local) AS local,\n    SUM(cash_effect_usd) AS usd\n  FROM ledger\n  WHERE account_id = 'ACC-3'\n    AND date BETWEEN '2026-01-01' AND '2026-12-31'\n    AND type LIKE 'T%'\n  GROUP BY category\n)\nSELECT\n  MAX(CASE WHEN category='with' THEN local END) AS with_T0127_local,\n  MAX(CASE WHEN category='with' THEN usd END) AS with_T0127_usd,\n  MAX(CASE WHEN category='without' THEN local END) AS without_T0127_local,\n  MAX(CASE WHEN category='without' THEN usd END) AS without_T0127_usd\nFROM fees",
+      "rows": [],
+      "answer": "no data found",
+      "tokens_in": 532,
+      "tokens_out": 1490,
+      "latency_s": 9.008,
+      "retries": 0,
+      "cost_usd": 0.00062684,
+      "error": null,
+      "sentence_faithful": true,
+      "views_used": [
+        "ledger"
+      ]
+    },
+    {
+      "id": "Q34",
+      "category": "valuation",
+      "passed": true,
+      "flags": [],
+      "can_answer": false,
+      "sql": null,
+      "rows": [],
+      "answer": "The requested date 2026-12-31 is outside the available data range (2026-01-02 to 2026-11-30).",
+      "tokens_in": 529,
+      "tokens_out": 113,
+      "latency_s": 3.234,
+      "retries": 0,
+      "cost_usd": 0.00013061,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": []
+    },
+    {
+      "id": "Q35",
+      "category": "income",
+      "passed": true,
+      "flags": [],
+      "can_answer": false,
+      "sql": null,
+      "rows": [],
+      "answer": "Data available only from 2026-01-02 to 2026-11-30; no records for 2025.",
+      "tokens_in": 519,
+      "tokens_out": 170,
+      "latency_s": 6.896,
+      "retries": 0,
+      "cost_usd": 0.00014943,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": []
+    },
+    {
+      "id": "Q36",
+      "category": "fees",
+      "passed": false,
+      "flags": [
+        "partial"
+      ],
+      "can_answer": true,
+      "sql": "SELECT SUM(cash_effect_usd) AS usd_value_of_fee FROM ledger JOIN transactions ON ledger.txn_id = transactions.txn_id WHERE transactions.type = 'T0127' AND transactions.currency = 'CHF'",
+      "rows": [],
+      "answer": "no data found",
+      "tokens_in": 522,
+      "tokens_out": 977,
+      "latency_s": 8.01,
+      "retries": 0,
+      "cost_usd": 0.00044046,
+      "error": null,
+      "sentence_faithful": true,
+      "views_used": [
+        "ledger",
+        "transactions"
+      ]
+    },
+    {
+      "id": "Q37",
+      "category": "valuation",
+      "passed": true,
+      "flags": [],
+      "can_answer": true,
+      "sql": "SELECT SUM(total_usd) AS total_market_value_usd FROM daily_values WHERE date='2026-06-30'",
+      "rows": [
+        {
+          "total_market_value_usd": 892806.6487189999
+        }
+      ],
+      "answer": "The total market value of all accounts in USD on 2026\u201106\u201130 is 892,806.65\u202fUSD, excluding the CHF fee of 31.47\u202fCHF.",
+      "tokens_in": 752,
+      "tokens_out": 661,
+      "latency_s": 15.507,
+      "retries": 0,
+      "cost_usd": 0.0003658,
+      "error": null,
+      "sentence_faithful": false,
+      "views_used": [
+        "daily_values"
+      ]
+    }
+  ]
+}
